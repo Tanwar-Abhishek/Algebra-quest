@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Algebra Quest: The Lost Kingdom</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #10152e;
+            color: #f5f7ff;
+            font: 18px system-ui, sans-serif;
+            min-height: 100vh
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 28px
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            margin: 0;
+            color: #a9f5df
+        }
+
+        h2 {
+            margin: 8px 0
+        }
+
+        p {
+            line-height: 1.5
+        }
+
+        .muted {
+            color: #b9c4e4
+        }
+
+        .stats,
+        .levels,
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .stat {
+            flex: 1;
+            background: #20294c;
+            border-radius: 16px;
+            padding: 16px;
+            min-width: 110px
+        }
+
+        .stat b {
+            display: block;
+            font-size: 27px;
+            color: #ffda85
+        }
+
+        .track {
+            height: 12px;
+            background: #303b60;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0
+        }
+
+        .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5ce3b2, #a6a0ff);
+            transition: width .4s
+        }
+
+        .panel {
+            background: #20294c;
+            border: 1px solid #39466e;
+            border-radius: 24px;
+            padding: 28px;
+            margin: 20px 0;
+            box-shadow: 0 12px 35px #0003
+        }
+
+        button,
+        input {
+            font: inherit;
+            border-radius: 12px;
+            padding: 12px 18px
+        }
+
+        button {
+            border: 0;
+            background: #a9f5df;
+            color: #102c2b;
+            font-weight: 750;
+            cursor: pointer
+        }
+
+        button.secondary {
+            background: #35446d;
+            color: white
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #ffda85;
+            outline-offset: 3px
+        }
+
+        .levels button {
+            flex: 1;
+            min-width: 125px;
+            font-size: 14px
+        }
+
+        .levels .active {
+            outline: 3px solid #ffda85
+        }
+
+        .equation {
+            text-align: center;
+            font-size: clamp(32px, 7vw, 64px);
+            font-weight: 750;
+            padding: 30px 0;
+            color: #fff
+        }
+
+        .answer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        input {
+            width: 150px;
+            background: #10152e;
+            border: 2px solid #8799c9;
+            color: white;
+            text-align: center
+        }
+
+        .feedback {
+            min-height: 30px;
+            margin: 18px 0;
+            font-weight: 650
+        }
+
+        .good {
+            color: #a9f5df
+        }
+
+        .bad {
+            color: #ffbd9b
+        }
+
+        .hint {
+            background: #151d38;
+            border-left: 4px solid #ffda85;
+            padding: 16px;
+            border-radius: 8px;
+            white-space: pre-line
+        }
+
+        .pop {
+            animation: pop .35s
+        }
+
+        @keyframes pop {
+            50% {
+                transform: scale(1.03)
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #35446d;
+            border-radius: 20px;
+            margin: 4px
+        }
+
+        .hidden {
+            display: none
+        }
+
+        footer {
+            font-size: 14px;
+            color: #b9c4e4
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 700
+        }
+
+        @media(max-width:550px) {
+            main {
+                padding: 15px
+            }
+
+            .panel {
+                padding: 18px
+            }
+        }
+    </style>
+    <style>
+        .lab {
+            background: #141c35;
+            border: 1px solid #52648d;
+            border-radius: 18px;
+            padding: 18px;
+            margin: 12px 0
+        }
+
+        .board {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0
+        }
+
+        .zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-width: 110px;
+            min-height: 90px;
+            padding: 12px;
+            border: 2px dashed #7183b2;
+            border-radius: 14px;
+            flex: 1
+        }
+
+        .zone.over {
+            background: #23594e;
+            border-color: #a9f5df
+        }
+
+        .tile {
+            font-size: clamp(20px, 4vw, 34px);
+            padding: 8px 10px;
+            background: #35446d;
+            color: white;
+            cursor: grab;
+            touch-action: manipulation
+        }
+
+        .tile.selected {
+            outline: 3px solid #ffda85
+        }
+
+        .tile.wrong {
+            background: #8d253b;
+            color: #fff;
+            animation: shake .45s
+        }
+
+        @keyframes shake {
+
+            20%,
+            60% {
+                transform: translateX(-7px)
+            }
+
+            40%,
+            80% {
+                transform: translateX(7px)
+            }
+        }
+
+        .history {
+            white-space: pre-line;
+            color: #a9f5df;
+            line-height: 1.7
+        }
+
+        .lab .good {
+            color: #a9f5df
+        }
+
+        .lab .bad {
+            color: #ff8b98
+        }
+
+        .eqsign {
+            font-size: 34px
+        }
+
+        .lab button:disabled {
+            opacity: .6
+        }
+    </style>
+    <style>
+        #birdie {
+            position: fixed;
+            z-index: 9999;
+            right: clamp(12px, 5vw, 70px);
+            top: 15%;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(.2);
+            text-align: center;
+            filter: drop-shadow(0 8px 18px #0005)
+        }
+
+        #birdie.show {
+            animation: birdPop 2.8s ease both
+        }
+
+        #birdie .speech {
+            background: #fff;
+            color: #174b39;
+            font: bold 25px system-ui;
+            border-radius: 20px;
+            padding: 14px 24px;
+            border: 3px solid #5be2a2
+        }
+
+        #birdie svg {
+            width: 145px;
+            height: 145px;
+            display: block;
+            margin: auto
+        }
+
+        @keyframes birdPop {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(.2)
+            }
+
+            15% {
+                opacity: 1;
+                transform: translateY(-10px) scale(1.12)
+            }
+
+            25%,
+            80% {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-35px) scale(.8)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            #birdie.show {
+                animation: none;
+                opacity: 1;
+                transform: none
+            }
+        }
+    </style>
+    <style>
+        .story {
+            background: linear-gradient(120deg, #243c55, #34305b);
+            border: 1px solid #7d8eb6;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 18px 0
+        }
+
+        .story h2 {
+            color: #ffda85
+        }
+
+        .map {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 14px 0
+        }
+
+        .map div {
+            text-align: center;
+            background: #141c35;
+            border-radius: 12px;
+            padding: 12px 4px;
+            font-size: 12px
+        }
+
+        .map strong {
+            display: block;
+            font-size: 30px
+        }
+
+        .map .current {
+            outline: 2px solid #ffda85
+        }
+
+        .map .won {
+            background: #175448
+        }
+
+        .storyScene {
+            font-size: 45px;
+            text-align: center;
+            letter-spacing: 8px;
+            padding: 12px;
+            background: #10152e66;
+            border-radius: 14px
+        }
+
+        .mission {
+            color: #a9f5df;
+            font-weight: bold
+        }
+
+        .storyReward {
+            color: #ffda85;
+            font-weight: bold;
+            min-height: 24px
+        }
+
+        .storyIntro {
+            max-width: 720px;
+            margin: 10px auto
+        }
+
+        .storyIntro p {
+            margin: 8px 0
+        }
+
+        @media(max-width:550px) {
+            .map div {
+                font-size: 10px
+            }
+
+            .map strong {
+                font-size: 23px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>⚡ Algebra Quest: The Lost Kingdom</h1>
+            <p class="muted">A magical adventure with Pip the bird.</p>
+            <div class="story storyIntro">
+                <h2>📜 The call for help</h2>
+                <p>Long ago, five crystals protected Numeria. A mischievous wizard stole them and sealed them behind
+                    equation locks. Now the kingdom needs a clever hero!</p>
+                <p>🐥 <b>Pip:</b> “Will you help me? Solve the locks, collect the crystals and bring the magic home!”
+                </p>
+                <div id="identityPanel">
+                    <h3>Student details</h3>
+
+                    <label>Student code *</label>
+                    <input id="studentCode" type="text" maxlength="40">
+
+                    <label>Class / section *</label>
+                    <input id="className" type="text" maxlength="60">
+
+                    <label>Display name (optional)</label>
+                    <input id="displayName" type="text" maxlength="60">
+
+                    <p id="identityError"></p>
+
+                    <button onclick="startQuest()">
+                        Begin adventure →
+                    </button>
+                </div>
+            </div>
+        </header>
+        <details class="panel">
+            <summary>📘 Training camp — how to solve equations</summary>
+            <p>An equation is like a balanced scale. Whatever you do to one side, do to the other.</p>
+            <p><b>Example:</b> 3x + 5 = 20<br>Subtract 5 from both sides: 3x = 15<br>Divide both sides by 3: x =
+                5<br>Check: 3 × 5 + 5 = 20 ✓</p>
+            <p>For brackets, expand or divide first. For variables on both sides, collect the x terms on one side.</p>
+        </details>
+        <div class="stats">
+            <div class="stat">XP<b id="xp">0</b></div>
+            <div class="stat">🔥 Streak<b id="streak">0</b></div>
+            <div class="stat">First try<b id="score">0 / 25</b></div>
+        </div>
+        <div class="track" role="progressbar" aria-label="Quest progress" aria-valuemin="0" aria-valuemax="25"
+            aria-valuenow="0">
+            <div class="fill" id="bar" style="width:0%"></div>
+        </div>
+        <nav class="levels" id="levels" aria-label="Quest levels"></nav>
+        <section class="panel hidden" id="game">
+            <div class="story">
+                <div class="map" id="storyMap"></div>
+                <div class="storyScene" id="scene"></div>
+                <h2 id="chapter"></h2>
+                <p id="narrative"></p>
+                <p class="mission" id="mission"></p>
+                <div id="crystals"></div>
+                <p class="storyReward" id="storyReward" aria-live="polite"></p>
+            </div>
+            <div class="muted" id="stage"></div>
+            <h2 id="world"></h2>
+            <div class="equation" id="eq"></div>
+            <section class="lab" id="lab">
+                <h2>🧩 Drag &amp; Solve</h2>
+                <p class="muted">Drag a term to the opposite side, or tap a term then tap the opposite box. Undo
+                    addition or subtraction before multiplication or division.</p>
+                <div id="stepLabel"></div>
+                <div class="board">
+                    <div class="zone" id="left" aria-label="Left side"></div><span class="eqsign">=</span>
+                    <div class="zone" id="right" aria-label="Right side"></div>
+                </div><button id="expand" class="secondary hidden">Expand brackets</button>
+                <p id="moveFeedback" aria-live="polite"></p>
+                <div class="history" id="history"></div>
+            </section>
+            <form class="answer" id="form"><label for="ans">x =</label><input id="ans" type="number" step="any"
+                    autocomplete="off" placeholder="?" required><button id="check">Check answer</button></form>
+            <div class="feedback" id="feedback" aria-live="polite"></div>
+            <div class="actions"><button class="secondary" id="hintBtn">💡 Hint</button><button class="secondary"
+                    id="solve">Show solution</button><button id="next" disabled>Next challenge →</button></div>
+            <p class="hint hidden" id="hint" aria-live="polite"></p>
+        </section>
+        <section class="panel hidden" id="finish">
+            <h2>🏆 Quest complete!</h2>
+            <h3>Submit your results</h3>
+            <button id="submitResults" onclick="submitResults()">
+                Submit both result types
+            </button>
+            <p id="submitStatus"></p>
+            <!-- <button onclick="reset()">Play again</button> -->
+        </section>
+        <section class="panel">
+            <h2>🏅 Achievements</h2>
+            <div id="badges" class="muted">Your badges will appear here.</div>
+        </section>
+        <footer>25 challenges • No timer • Works offline <button class="secondary"
+                onclick="if(confirm('Restart the quest?'))reset()">Restart</button></footer>
+    </main>
+    <div id="birdie" aria-hidden="true">
+        <div class="speech">Great job! ✨</div><svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="76" cy="85" rx="46" ry="43" fill="#ffd65c" />
+            <ellipse cx="78" cy="101" rx="30" ry="24" fill="#fff2b0" />
+            <path d="M37 80 Q4 51 12 95 Q22 112 46 99 M111 80 Q146 51 139 95 Q129 112 106 99" fill="#f7ae38" />
+            <circle cx="59" cy="68" r="6" fill="#24304a" />
+            <circle cx="94" cy="68" r="6" fill="#24304a" />
+            <circle cx="57" cy="66" r="2" fill="white" />
+            <circle cx="92" cy="66" r="2" fill="white" />
+            <path d="M67 80 L86 80 L76 92Z" fill="#f18b32" />
+            <path d="M65 125v10m24-10v10" stroke="#f18b32" stroke-width="6" stroke-linecap="round" />
+            <path d="M66 43 Q57 20 76 35 Q87 13 87 44" fill="#ffd65c" />
+            <circle cx="47" cy="83" r="7" fill="#ffa6a0" />
+            <circle cx="106" cy="83" r="7" fill="#ffa6a0" />
+        </svg>
+    </div>
+    <script>
+        let birdTimer;
+
+        function celebrateBird() {
+            const b = document.getElementById('birdie');
+            clearTimeout(birdTimer);
+            b.classList.remove('show');
+            void b.offsetWidth;
+            b.classList.add('show');
+            birdTimer = setTimeout(() => b.classList.remove('show'), 2800);
+            try {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance('Great job!');
+                    u.pitch = 1.5;
+                    u.rate = 0.95;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(u);
+                }
+            } catch (e) { }
+        }
+
+        const names = ['Beginner', 'Explorer', 'Warrior', 'Master', 'Boss Battle'];
+        const icons = ['🌱', '🧭', '⚔️', '👑', '🐉'];
+        // Each entry: equation, solution, hint, worked steps.
+        const bank = [
+            [
+                ['x + 7 = 19', 12, 'Undo +7 by subtracting 7.', 'x = 19 − 7 = 12'],
+                ['x − 9 = 14', 23, 'Add 9 to both sides.', 'x = 14 + 9 = 23'],
+                ['5x = 35', 7, 'Divide both sides by 5.', 'x = 35 ÷ 5 = 7'],
+                ['x ÷ 4 = 6', 24, 'Multiply both sides by 4.', 'x = 6 × 4 = 24'],
+                ['x + 11 = 4', -7, 'Subtract 11 from both sides.', 'x = 4 − 11 = −7']
+            ],
+            [
+                ['2x + 5 = 19', 7, 'Subtract 5 first.', '2x = 14\nx = 7'],
+                ['3x − 4 = 20', 8, 'Add 4 first.', '3x = 24\nx = 8'],
+                ['x ÷ 3 + 2 = 7', 15, 'Subtract 2 first.', 'x ÷ 3 = 5\nx = 15'],
+                ['7 − 2x = 15', -4, 'Subtract 7 from both sides.', '−2x = 8\nx = −4'],
+                ['4x + 3 = 13', 2.5, 'Subtract 3, then divide by 4.', '4x = 10\nx = 2.5']
+            ],
+            [
+                ['3(x + 2) = 21', 5, 'Divide both sides by 3.', 'x + 2 = 7\nx = 5'],
+                ['2(x − 4) = 18', 13, 'Divide by 2 first.', 'x − 4 = 9\nx = 13'],
+                ['4(x + 1) − 3 = 17', 4, 'Add 3 to both sides.', '4(x + 1) = 20\nx + 1 = 5\nx = 4'],
+                ['5(2x − 1) = 35', 4, 'Divide by 5 first.', '2x − 1 = 7\n2x = 8\nx = 4'],
+                ['−2(x + 3) = 10', -8, 'Divide by −2.', 'x + 3 = −5\nx = −8']
+            ],
+            [
+                ['5x + 2 = 3x + 14', 6, 'Subtract 3x from both sides.', '2x + 2 = 14\n2x = 12\nx = 6'],
+                ['7x − 9 = 4x + 6', 5, 'Collect x terms on the left.', '3x − 9 = 6\n3x = 15\nx = 5'],
+                ['2x + 11 = 4x − 3', 7, 'Subtract 2x from both sides.', '11 = 2x − 3\n14 = 2x\nx = 7'],
+                ['3x + 8 = 5x + 18', -5, 'Subtract 3x from both sides.', '8 = 2x + 18\n−10 = 2x\nx = −5'],
+                ['6x − 1 = 2x + 9', 2.5, 'Subtract 2x, then add 1.', '4x − 1 = 9\n4x = 10\nx = 2.5']
+            ],
+            [
+                ['3(x + 4) = 2x + 19', 7, 'Expand the brackets.', '3x + 12 = 2x + 19\nx + 12 = 19\nx = 7'],
+                ['2(x − 3) + 5 = 3x − 9', 8, 'Expand and simplify the left side.', '2x − 1 = 3x − 9\n8 = x'],
+                ['(x + 5) ÷ 3 = 4', 7, 'Multiply both sides by 3.', 'x + 5 = 12\nx = 7'],
+                ['4(2x − 1) = 3(x + 2)', 2, 'Expand both sides.', '8x − 4 = 3x + 6\n5x = 10\nx = 2'],
+                ['(2x − 3) ÷ 5 = x − 3', 4, 'Multiply both sides by 5.', '2x − 3 = 5x − 15\n12 = 3x\nx = 4']
+            ]
+        ];
+        const $ = id => document.getElementById(id);
+        const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxshreAtr_8AQjcMidG9ppODsqBeXLWtBgfOMXHX7RgWg-6sHjYT1gIqSrH0WWshxte/exec";
+        let student = {};
+        let attemptId = "";
+        let startedAt = "";
+        let questionRecords = [];
+        let currentAnswers = [];
+        let hintUsed = false;
+        let solutionShown = false;
+        let i, xp, streak, best, score, attempts, done, assisted, earned;
+
+        function reset() {
+
+            // Create a fresh ID for this quiz attempt
+            attemptId = crypto.randomUUID
+                ? crypto.randomUUID()
+                : "attempt-" + Date.now();
+
+            // Record when the attempt started
+            startedAt = new Date().toISOString();
+
+            // Clear answers from the previous attempt
+            questionRecords = [];
+
+            // Reset the original quiz scores
+            i = xp = streak = best = score = attempts = 0;
+            done = assisted = false;
+            earned = new Set();
+
+            $('finish').classList.add('hidden');
+            $('game').classList.remove('hidden');
+
+            render();
+        }
+
+        function stats() {
+            $('xp').textContent = xp;
+            $('streak').textContent = streak;
+            $('score').textContent = score + ' / 25';
+            let n = Math.min(25, i + (done ? 1 : 0));
+            $('bar').style.width = n * 4 + '%';
+            document.querySelector('.track').setAttribute('aria-valuenow', n);
+            if (best >= 3) earned.add('🔥 Triple streak');
+            if (best >= 5) earned.add('⚡ Five in a row');
+            if (n === 25) earned.add('🏆 Quest finisher');
+            $('badges').replaceChildren(...[...earned].map(s => {
+                let e = document.createElement('span');
+                e.className = 'badge';
+                e.textContent = s;
+                return e
+            }));
+            if (!earned.size) $('badges').textContent = 'Your badges will appear here.';
+        }
+
+        function render() {
+            let l = Math.floor(i / 5);
+            storyRender(l);
+            $('levels').replaceChildren(...names.map((n, j) => {
+                let b = document.createElement('button');
+                b.textContent = icons[j] + ' ' + n + (j > l ? ' 🔒' : j < l ? ' ✓' : '');
+                b.className = 'secondary ' + (j === l ? 'active' : '');
+                b.disabled = true;
+                return b
+            }));
+            $('stage').textContent = 'Challenge ' + (i + 1) + ' of 25 · Level ' + (l + 1);
+            $('world').textContent = icons[l] + ' ' + names[l];
+            $('eq').textContent = bank[l][i % 5][0];
+            initLab();
+            $('ans').value = '';
+            $('ans').disabled = true;
+            $('check').disabled = true;
+            $('next').disabled = true;
+            $('hintBtn').disabled = false;
+            $('solve').disabled = false;
+            $('hint').classList.add('hidden');
+            $('feedback').textContent = '';
+            done = assisted = false;
+            attempts = 0;
+            currentAnswers = [];
+            hintUsed = false;
+            solutionShown = false;
+            stats();
+        }
+
+        function q() {
+            return bank[Math.floor(i / 5)][i % 5]
+        }
+
+        function recordQuestion(reveal) {
+            questionRecords.push({
+                questionNumber: i + 1,
+                level: names[Math.floor(i / 5)],
+                question: q()[0],
+                submittedAnswers: currentAnswers.slice(),
+                attempts: attempts,
+                incorrectAttempts: reveal
+                    ? attempts
+                    : Math.max(0, attempts - 1),
+                hintUsed: hintUsed,
+                solutionShown: reveal,
+                correct: !reveal,
+                firstTryCorrect: !reveal && attempts === 1 && !assisted,
+                outcome: reveal ? "solution_shown" : "correct"
+            });
+        }
+
+        function complete(reveal) {
+            done = true;
+            recordQuestion(reveal);
+            $('check').disabled = $('ans').disabled = $('hintBtn').disabled = $('solve').disabled = true;
+            $('lab').querySelectorAll('button').forEach(b => b.disabled = true);
+            $('next').disabled = false;
+            if (reveal) {
+                streak = 0;
+                $('feedback').textContent = 'Study the solution, then continue.';
+                $('feedback').className = 'feedback';
+            } else {
+                if (attempts === 1 && !assisted) {
+                    score++;
+                    streak++;
+                    best = Math.max(best, streak);
+                    xp += 100;
+                } else {
+                    streak = 0;
+                    xp += 50;
+                }
+                $('feedback').textContent = 'Correct! ' + (attempts === 1 && !assisted ? '+100' : '+50') + ' XP 🎉';
+                $('feedback').className = 'feedback good';
+                $('eq').classList.remove('pop');
+                void $('eq').offsetWidth;
+                $('eq').classList.add('pop');
+                celebrateBird();
+                storyWin();
+            }
+            if (reveal) {
+                $('storyReward').textContent = "Pip: Study this lock, then continue your journey.";
+            }
+            if (i % 5 === 4) earned.add(icons[Math.floor(i / 5)] + ' ' + names[Math.floor(i / 5)] + ' cleared');
+            stats();
+            $('next').focus();
+        }
+        $('form').onsubmit = e => {
+            e.preventDefault();
+            if (done) return;
+            if (step < paths[i].length) {
+                $('feedback').textContent = 'Complete the drag steps first.';
+                return;
+            }
+            attempts++;
+            currentAnswers.push($('ans').value);
+            if (Math.abs(Number($('ans').value) - q()[1]) < 1e-9) {
+                complete(false);
+            } else {
+                streak = 0;
+                $('feedback').textContent = 'Not quite! Try the inverse operation or use a hint.';
+                $('feedback').className = 'feedback bad';
+                stats();
+                $('ans').select();
+            }
+        };
+        $('hintBtn').onclick = () => {
+            assisted = true;
+            hintUsed = true;
+            streak = 0;
+            $('hint').textContent = '💡 ' + q()[2];
+            $('hint').classList.remove('hidden');
+            stats();
+        };
+        $('solve').onclick = () => {
+            if (done) return;
+            assisted = true;
+            solutionShown = true;
+            $('hint').textContent = 'Worked solution:\n' + q()[3];
+            $('hint').classList.remove('hidden');
+            complete(true);
+        };
+        $('next').onclick = () => {
+            if (!done) return;
+            i++;
+            if (i === 25) {
+                $('game').classList.add('hidden');
+                $('finish').classList.remove('hidden');
+                $('result').textContent = `Numeria celebrates your return! You completed all five chapters and earned ${xp} XP, solved ${score} of 25 independently on the first try, and achieved a best streak of ${best}.`;
+                stats();
+            } else {
+                render();
+                $('ans').focus();
+            }
+        };
+        const paths = [
+            [
+                ["x|+ 7", "19", 1, "19 − 7", "x = 12"]
+            ],
+            [
+                ["x|− 9", "14", 1, "14 + 9", "x = 23"]
+            ],
+            [
+                ["5|x", "35", 0, "35 ÷ 5", "x = 7"]
+            ],
+            [
+                ["x|÷ 4", "6", 1, "6 × 4", "x = 24"]
+            ],
+            [
+                ["x|+ 11", "4", 1, "4 − 11", "x = −7"]
+            ],
+            [
+                ["2|x|+ 5", "19", 2, "19 − 5", "2x = 14"],
+                ["2|x", "14", 0, "14 ÷ 2", "x = 7"]
+            ],
+            [
+                ["3|x|− 4", "20", 2, "20 + 4", "3x = 24"],
+                ["3|x", "24", 0, "24 ÷ 3", "x = 8"]
+            ],
+            [
+                ["x|÷ 3|+ 2", "7", 2, "7 − 2", "x ÷ 3 = 5"],
+                ["x|÷ 3", "5", 1, "5 × 3", "x = 15"]
+            ],
+            [
+                ["7|−2|x", "15", 0, "15 − 7", "−2x = 8"],
+                ["−2|x", "8", 0, "8 ÷ (−2)", "x = −4"]
+            ],
+            [
+                ["4|x|+ 3", "13", 2, "13 − 3", "4x = 10"],
+                ["4|x", "10", 0, "10 ÷ 4", "x = 2.5"]
+            ],
+            [
+                ["3|(x + 2)", "21", 0, "21 ÷ 3", "x + 2 = 7"],
+                ["x|+ 2", "7", 1, "7 − 2", "x = 5"]
+            ],
+            [
+                ["2|(x − 4)", "18", 0, "18 ÷ 2", "x − 4 = 9"],
+                ["x|− 4", "9", 1, "9 + 4", "x = 13"]
+            ],
+            [
+                ["4|(x + 1)|− 3", "17", 2, "17 + 3", "4(x + 1) = 20"],
+                ["4|(x + 1)", "20", 0, "20 ÷ 4", "x + 1 = 5"],
+                ["x|+ 1", "5", 1, "5 − 1", "x = 4"]
+            ],
+            [
+                ["5|(2x − 1)", "35", 0, "35 ÷ 5", "2x − 1 = 7"],
+                ["2|x|− 1", "7", 2, "7 + 1", "2x = 8"],
+                ["2|x", "8", 0, "8 ÷ 2", "x = 4"]
+            ],
+            [
+                ["−2|(x + 3)", "10", 0, "10 ÷ (−2)", "x + 3 = −5"],
+                ["x|+ 3", "−5", 1, "−5 − 3", "x = −8"]
+            ],
+            [
+                ["5x|+ 2", "3x|+ 14", -1, "5x + 2 − 3x", "2x + 2 = 14"],
+                ["2|x|+ 2", "14", 2, "14 − 2", "2x = 12"],
+                ["2|x", "12", 0, "12 ÷ 2", "x = 6"]
+            ],
+            [
+                ["7x|− 9", "4x|+ 6", -1, "7x − 9 − 4x", "3x − 9 = 6"],
+                ["3|x|− 9", "6", 2, "6 + 9", "3x = 15"],
+                ["3|x", "15", 0, "15 ÷ 3", "x = 5"]
+            ],
+            [
+                ["2x|+ 11", "4x|− 3", -1, "2x + 11 − 4x", "−2x + 11 = −3"],
+                ["−2|x|+ 11", "−3", 2, "−3 − 11", "−2x = −14"],
+                ["−2|x", "−14", 0, "−14 ÷ (−2)", "x = 7"]
+            ],
+            [
+                ["3x|+ 8", "5x|+ 18", -1, "3x + 8 − 5x", "−2x + 8 = 18"],
+                ["−2|x|+ 8", "18", 2, "18 − 8", "−2x = 10"],
+                ["−2|x", "10", 0, "10 ÷ (−2)", "x = −5"]
+            ],
+            [
+                ["6x|− 1", "2x|+ 9", -1, "6x − 1 − 2x", "4x − 1 = 9"],
+                ["4|x|− 1", "9", 2, "9 + 1", "4x = 10"],
+                ["4|x", "10", 0, "10 ÷ 4", "x = 2.5"]
+            ],
+            [
+                ["3(x + 4)", "2x|+ 19", 99, "Expand: 3x + 12", "3x + 12 = 2x + 19"],
+                ["3x|+ 12", "2x|+ 19", -1, "3x + 12 − 2x", "x + 12 = 19"],
+                ["x|+ 12", "19", 1, "19 − 12", "x = 7"]
+            ],
+            [
+                ["2(x − 3)|+ 5", "3x|− 9", 99, "Expand and simplify: 2x − 1", "2x − 1 = 3x − 9"],
+                ["2x|− 1", "3x|− 9", -1, "2x − 1 − 3x", "−x − 1 = −9"],
+                ["−x|− 1", "−9", 1, "−9 + 1", "−x = −8"],
+                ["−1|x", "−8", 0, "−8 ÷ (−1)", "x = 8"]
+            ],
+            [
+                ["(x + 5)|÷ 3", "4", 1, "4 × 3", "x + 5 = 12"],
+                ["x|+ 5", "12", 1, "12 − 5", "x = 7"]
+            ],
+            [
+                ["4(2x − 1)", "3(x + 2)", 99, "Expand both sides", "8x − 4 = 3x + 6"],
+                ["8x|− 4", "3x|+ 6", -1, "8x − 4 − 3x", "5x − 4 = 6"],
+                ["5|x|− 4", "6", 2, "6 + 4", "5x = 10"],
+                ["5|x", "10", 0, "10 ÷ 5", "x = 2"]
+            ],
+            [
+                ["(2x − 3)|÷ 5", "x − 3", 1, "5(x − 3)", "2x − 3 = 5(x − 3)"],
+                ["2x|− 3", "5(x − 3)", 99, "Expand right side", "2x − 3 = 5x − 15"],
+                ["2x|− 3", "5x|− 15", -1, "2x − 3 − 5x", "−3x − 3 = −15"],
+                ["−3|x|− 3", "−15", 2, "−15 + 3", "−3x = −12"],
+                ["−3|x", "−12", 0, "−12 ÷ (−3)", "x = 4"]
+            ]
+        ];
+        let step, selected, moveErrors;
+
+        function initLab() {
+            step = 0;
+            selected = null;
+            moveErrors = 0;
+            $('history').textContent = '';
+            $('moveFeedback').textContent = '';
+            drawLab();
+        }
+
+        function drawLab() {
+            selected = null;
+            let st = paths[i][step];
+            $('expand').classList.toggle('hidden', !st || st[2] !== 99);
+            $('expand').disabled = false;
+            $('stepLabel').textContent = st ? 'Step ' + (step + 1) + ' of ' + paths[i].length : '✨ Equation isolated! Enter the value of x below.';
+            for (let side of ['left', 'right']) {
+                let z = $(side);
+                z.replaceChildren();
+                let tokens = st ? st[side === 'left' ? 0 : 1].split('|') : ['' + (side === 'left' ? 'x' : q()[1])];
+                tokens.forEach((t, j) => {
+                    let b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'tile';
+                    b.textContent = t;
+                    b.disabled = !st;
+                    b.draggable = !!st;
+                    b.onclick = e => {
+                        e.stopPropagation();
+                        if (selected && selected.side !== side) {
+                            move(side);
+                            return;
+                        }
+                        choose(side, j, b);
+                    };
+                    b.ondragstart = e => {
+                        if (!choose(side, j, b)) {
+                            e.preventDefault();
+                            return;
+                        }
+                        e.dataTransfer.setData('text/plain', t);
+                    };
+                    z.append(b);
+                });
+                z.ondragover = e => {
+                    e.preventDefault();
+                    z.classList.add('over');
+                };
+                z.ondragleave = () => z.classList.remove('over');
+                z.ondrop = e => {
+                    e.preventDefault();
+                    z.classList.remove('over');
+                    move(side);
+                };
+                z.onclick = () => move(side);
+            }
+        }
+
+        function wrong(b) {
+            moveErrors++;
+            assisted = true;
+            streak = 0;
+            stats();
+            b.classList.remove('wrong');
+            void b.offsetWidth;
+            b.classList.add('wrong');
+            $('moveFeedback').className = 'bad';
+            $('moveFeedback').textContent = 'Not this term yet! Think about which operation to undo first.';
+            selected = null;
+            document.querySelectorAll('.selected').forEach(e => e.classList.remove('selected'));
+            return false;
+        }
+
+        function choose(side, j, b) {
+            if (done || !paths[i][step]) return false;
+            let k = paths[i][step][2];
+            if (k === 99 || (k >= 0 ? (side !== 'left' || j !== k) : (side !== 'right' || j !== -k - 1))) return wrong(b);
+            document.querySelectorAll('.selected').forEach(e => e.classList.remove('selected'));
+            selected = {
+                side,
+                j
+            };
+            b.classList.add('selected');
+            $('moveFeedback').className = 'good';
+            $('moveFeedback').textContent = 'Correct term! Move it to the opposite side.';
+            return true;
+        }
+
+        function move(side) {
+            if (!selected || selected.side === side || done) return;
+            advance();
+        }
+
+        function advance() {
+            let st = paths[i][step];
+            $('history').textContent += (step ? '\n' : '') + '✓ ' + st[3] + '  →  ' + st[4];
+            $('moveFeedback').className = 'good';
+            $('moveFeedback').textContent = 'Great move! Both sides remain balanced.';
+            step++;
+            drawLab();
+            if (step === paths[i].length) {
+                $('ans').disabled = $('check').disabled = false;
+                $('ans').focus();
+            }
+        }
+        $('expand').onclick = () => {
+            if (!done && paths[i][step]?.[2] === 99) advance();
+        };
+        const chapters = [
+            ['🌳', 'Enchanted Forest', '🌲 🐥 🌳', 'Pip discovers a gate wrapped in magical vines. Each equation releases one vine.', 'Open the forest gate', 'Emerald'],
+            ['🌉', 'Broken Bridge', '🌊 🐥 🌉', 'A river blocks the path. The bridge has five missing magical planks.', 'Restore the bridge', 'Sapphire'],
+            ['🏰', 'Mystery Castle', '🏰 🔑 🐥', 'Inside the castle, five locked chambers hide a glowing crystal.', 'Unlock the chambers', 'Amethyst'],
+            ['🌋', 'Dragon Mountain', '⛰️ 🐉 🐥', 'A friendly dragon challenges you to solve five riddles before sharing its treasure.', 'Solve the dragon riddles', 'Ruby'],
+            ['👑', 'Wizard’s Tower', '🗼 ✨ 🐥', 'The wizard’s final locks guard the last crystal. Break the spell and restore Numeria.', 'Break the final spell', 'Diamond']
+        ];
+
+        function storyRender(l) {
+            let c = chapters[l];
+            $('storyMap').replaceChildren(...chapters.map((a, j) => {
+                let d = document.createElement('div');
+                d.className = j === l ? 'current' : j < l ? 'won' : '';
+                let e = document.createElement('strong');
+                e.textContent = j < l ? '✓' : a[0];
+                d.append(e, document.createTextNode(a[1]));
+                return d
+            }));
+            $('scene').textContent = c[2];
+            $('chapter').textContent = 'Chapter ' + (l + 1) + ': ' + c[1];
+            $('narrative').textContent = c[3];
+            $('mission').textContent = 'Mission: ' + c[4] + ' • Lock ' + (i % 5 + 1) + ' of 5';
+            $('crystals').textContent = 'Journey progress: ' + '◆ '.repeat(l) + '◇ '.repeat(5 - l);
+            $('storyReward').textContent = '🐥 Pip: You can do it! One step at a time.';
+        }
+
+        function storyWin() {
+            let l = Math.floor(i / 5);
+            $('storyReward').textContent = i % 5 === 4 ? '✨ Chapter complete! The ' + chapters[l][5] + ' crystal is within reach.' : '✨ Lock opened! Pip flies one step closer to the crystal.';
+            if (i % 5 === 4) {
+                $('crystals').textContent = 'Journey progress: ' + '◆ '.repeat(l + 1) + '◇ '.repeat(4 - l);
+                $('storyMap').children[l].classList.add('won');
+            }
+        }
+        async function submitResults() {
+            if (questionRecords.length !== 25) {
+                document.getElementById("submitStatus").textContent =
+                    "Complete all 25 questions first.";
+                return;
+            }
+
+            const button = document.getElementById("submitResults");
+            button.disabled = true;
+
+            const summary = {
+                attemptId: attemptId,
+                submittedAt: new Date().toISOString(),
+                startedAt: startedAt,
+                studentCode: student.code,
+                className: student.className,
+                displayName: student.displayName,
+                xp: xp,
+                firstTryScore: score,
+                totalQuestions: 25,
+                totalAttempts: questionRecords.reduce((n, r) => n + r.attempts, 0),
+                questionsCorrect: questionRecords.filter(r => r.correct).length,
+                hintsUsed: questionRecords.filter(r => r.hintUsed).length,
+                solutionsShown: questionRecords.filter(r => r.solutionShown).length,
+                bestStreak: best,
+                completionStatus: "Completed"
+            };
+
+            const payload = {
+                summary: summary,
+                responses: questionRecords
+            };
+
+            try {
+                await fetch(SHEETS_WEB_APP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                document.getElementById("submitStatus").textContent =
+                    "Submission sent. Please check with your teacher.";
+
+            } catch (error) {
+                button.disabled = false;
+                document.getElementById("submitStatus").textContent =
+                    "Submission failed. Please try again.";
+            }
+        }
+        reset();
+
+        function startQuest() {
+            const code = document.getElementById("studentCode").value.trim();
+            const cls = document.getElementById("className").value.trim();
+
+            if (!code || !cls) {
+                document.getElementById("identityError").textContent =
+                    "Please enter your student code and class.";
+                return;
+            }
+
+            student = {
+                code: code,
+                className: cls,
+                displayName: document.getElementById("displayName").value.trim()
+            };
+
+            reset();
+            document.getElementById("game").classList.remove("hidden");
+            document.getElementById("game").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+    </script>
+</body>
+
+</html>
